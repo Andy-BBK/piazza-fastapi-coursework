@@ -172,10 +172,91 @@ I used ChatGPT to help understand the relationship between the application facto
 
 Github commit
 
-Commit message:
+Commit message: Added post retrieval and initial automated authentication tests
 
-Commit URL:
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/b6d91281041b682cb961433dd4c49a28ee23b854
 
-Author time stamp
+Author time stamp: 2026-11-17T16:50:26Z
 
+Day 5 of development
 
+Date: 24th November
+
+Adding timestamps and expiry validation to Posts
+
+Today I continued developing the Post model by adding creation and expiry timestamps. The aim was to record when a post was created and allow users to set a future expiry time. I used the KodeKloud SQLAlchemy Created At Table tutorial as a basis for adding timestamps to my existing model and adapted the examples to fit Piazza.
+
+I then updated my Pydantic schemas to include created_at and expires_at in the Post response and to require an expiry time when creating a post. I found that using datetime on its own wasn't enough to meet the coursework requirements, as the expiry time also needed to include timezone information and be in the future.
+
+I looked through the Pydantic documentation and examples of date validation online. I decided to use AwareDatetime to require timezone information and field_validator to check that the expiry time was in the future. I also used the validator to convert accepted timestamps to UTC.
+
+I tested the changes using the FastAPI docs and was eventually able to create a post successfully with both timestamps included in the response.
+
+Testing
+
+When I first tried creating a post after changing the model, I received a SQLite error:
+
+sqlite3.OperationalError: table posts has no column named expires_at
+
+This happened because I had added the new field to the SQLAlchemy model, but the existing SQLite database still had the old table structure. I recreated my local development database by deleting my exisiting auth.db file. 
+
+After recreating the database, I tried creating a post again but received:
+
+409 Conflict — Post code already exists
+
+I investigated the error and found that my post creation route was not passing the new expiry value into the SQLAlchemy Post object. I updated the route to include expires_at, which resolved the problem.
+
+I then successfully created a post and received a response containing the post ID, author ID, title, body, creation timestamp and expiry timestamp.
+
+The timestamps initially appeared without timezone information, so I looked into how SQLite handles datetime values. I added a validator to the Post response schema to return the stored UTC timestamps with timezone information. I tested this through the API docs and confirmed that it worked.
+
+Problems and decisions
+
+The first problem I had was when I tried to create a post after adding the timestamps. I got an error saying the posts table had no column called expires_at. I hadn't realised that changing the model wouldn't automatically update the existing SQLite database. After looking into this I found that create_all() only creates tables that don't exist, so I deleted my local database and recreated it by deleting my auth.db file and reloading uvicorn/
+
+After fixing this I then got a 409 Conflict error saying "Post code already exists". I realised I still had some error handling left over from adapting the Week 3 Courses API. The actual problem was that I hadn't included expires_at when creating the Post object in my router. Once I added this I was able to create posts again.
+
+The next issue was with the timezone. Even though I was using AwareDatetime and a validator to convert the expiry time to UTC, the timestamps were still being returned without timezone information. I looked at a few different ways of fixing this and decided to add another validator to PostResponse.
+
+I tested this through the FastAPI docs and the timestamps were now being returned with UTC timezone information.
+
+References and assistance
+
+University teaching materials
+
+Week 3 – SQLAlchemy models, database sessions and Pydantic validation
+
+Week 4 – Authentication and protected API routes
+
+Piazza coursework specification – Post timestamps, expiry validation and UTC requirements
+
+External learning resources
+
+KodeKloud, Python API Development with FastAPI — SQLAlchemy Created At Table
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Databases-with-Python/Sqlalchemy-Created-At-Table/page
+
+Pydantic — Validators
+https://pydantic.dev/docs/validation/latest/concepts/validators/
+
+Pydantic — Datetime Types
+https://pydantic.dev/docs/validation/2.0/usage/types/datetime/
+
+DesarrolloLibre — Authentication Through Tokens in FastAPI Using SQLAlchemy
+https://www.desarrollolibre.net/blog/python/authentication-through-tokens-in-fastapi-using-sqlalchemy
+
+Stack Overflow — Python Pydantic Validate Dates
+https://stackoverflow.com/questions/65658226/python-pydantic-validate-dates
+
+AI assistance
+
+I used ChatGPT to help debug the errors I encountered when adding timestamps to my Post model, particularly the SQLite missing column error and the 409 Conflict response.
+
+I also used it to find resources on Pydantic datetime validation and to understand different ways of handling UTC timestamps.
+
+GitHub commit
+
+Commit message: Added post timestamps and expiry validation
+
+Commit URL: 
+
+Author timestamp:

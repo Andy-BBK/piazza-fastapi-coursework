@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
-
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from database import Base
+from sqlalchemy.sql import func
+from datetime import datetime, timezone
 
 
 class User(Base):
@@ -23,3 +24,5 @@ class Post(Base):
 
     title = Column(String, nullable=False)
     body = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)

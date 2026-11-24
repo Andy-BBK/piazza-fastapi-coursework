@@ -17,7 +17,8 @@ def create_post(post_data: schemas.PostCreate, db: Session = Depends(get_db), cu
     post = models.Post(
         author_id=current_user.id,
         title=post_data.title,
-        body=post_data.body
+        body=post_data.body,
+        expires_at=post_data.expires_at
     )
 
     try:
