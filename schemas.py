@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, AwareDatetime, field_validator
 from datetime import datetime, timezone
+from typing import Literal
 
 # Request body for registration.
 class UserCreate(BaseModel):
@@ -37,11 +38,47 @@ class PostCreate(BaseModel):
     body: str = Field(min_length=1)
     expires_at: AwareDatetime
 
+
+    topics: list[
+    Literal["Politics", "Health", "Sport", "Tech"]
+    ] = Field(min_length=1)
+
+
     @field_validator("expires_at")
     @classmethod
     def check_future_expiry(cls, value):
         if value <= datetime.now(timezone.utc):
             raise ValueError("Expiry must be in the future")
+
+        return value.astimezone(timezone.utc)
+    
+
+class CommentCreate(BaseModel):
+    body: str = Field(min_length=1)
+
+    @field_validator("body")
+    @classmethod
+    def validate_body(cls, value):
+        if not value.strip():
+            raise ValueError("Comment cannot be empty")
+
+        return value
+
+
+class CommentResponse(BaseModel):
+    id: int
+    post_id: int
+    author_id: int
+    body: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("created_at")
+    @classmethod
+    def ensure_utc(cls, value):
+        if value.tzinfo is None or value.utcoffset() is None:
+            return value.replace(tzinfo=timezone.utc)
 
         return value.astimezone(timezone.utc)
 
@@ -54,6 +91,8 @@ class PostResponse(BaseModel):
     body: str
     created_at: datetime
     expires_at: datetime
+    topics: list[str]
+    comments: list[CommentResponse] = Field(default_factory=list)
 
     # This allows Pydantic to read values from SQLAlchemy objects.
     model_config = ConfigDict(from_attributes=True)
@@ -65,3 +104,19 @@ class PostResponse(BaseModel):
             return value.replace(tzinfo=timezone.utc)
 
         return value.astimezone(timezone.utc)
+    
+    @field_validator("topics", mode="before")
+    @classmethod
+    def convert_topics(cls, value):
+        return [
+        topic.name if hasattr(topic, "name") else topic
+        for topic in value
+        ]
+
+    
+class PostWithReactions(PostResponse):
+    like_count: int
+    dislike_count: int
+
+class ReactionCreate(BaseModel):
+    value: Literal["like", "dislike"]

@@ -257,6 +257,124 @@ GitHub commit
 
 Commit message: Added post timestamps and expiry validation
 
-Commit URL: 
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/e91041c226079c58866e55436ca05f4e1e94eb98
+
+Author timestamp: 2026-11-24T21:49:18Z
+
+Day 6 of development 28th November
+
+Adding reactions and counts to posts
+
+Today I added likes and dislikes to posts. I made use of the KodeKloud votes with SQLaclhemy and votes routes tutorials as a basis, alongside a VSkills tutorial on creating a table for post likes. I adapted the examples for Piazza as the tutorials weren't fully relevant and focused on liking and unliking rather than liking and disliking.
+
+I started by adding a reaction model to my models.py folder using user_id and post_id as foreign keys. KodeKloud had the examples of using both as a composite primary key so a user can only have one reaction per post, I also added a value field to record if a reaction was a like or dislike, alongside a relationship between user, post and reactions.
+
+I used pydantic schema to validate reactions and added an endpoint to see if a reaction already exists. 
+
+I also worked on returning the number of likes and disklikes wehn retireving a post using KodeKloud Joins SQLAlchemyand Get one post join tutorials as a basis for func.count(), joins and group_by() for counting votes for each post.
+
+Testing
+
+I used FastAPI docs to test the reaction endpoint. I tested whether an author could like their own post and if repeating an action would leave the count unchanged which all passed.
+
+Problems and decisions
+
+My main challenges were adapting and understanign the vote examples from KodeKloud. Vote directions were used to like and unlike where I need to like and dislike. I also needed to workout how to count likes and dislikes. Kodekloud used joins to count votes in total but I needed different reactions separately, Which I found using the SQLalchemy documentation.
+
+I initally got this error when I updated my GEt endpoints:
+
+AttributeError: module 'schemas' has no attribute 'PostWithReactions'
+
+This was because the GET endpoints were referencing the new response schema before I had added it to schemas.py.
+
+References and assitance
+
+University teaching materials
+
+Week 3 – SQLAlchemy models, queries, relationships and Pydantic validation
+
+Week 4 – JWT authentication and protected routes
+
+Piazza coursework specification – Reactions, validation and post retrieval requirements
+
+External learning resources
+
+KodeKloud – Votes With SQLAlchemy
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Votes-With-Sqlalchemy/page
+
+KodeKloud – Votes Route
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Votes-Route/page
+
+KodeKloud – Joins SQLAlchemy
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Joins-Sqlalchemy/page
+
+KodeKloud – Get One Post Join
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Get-One-Post-Join/page
+
+VSkills – Creating a Table for Post Likes
+https://www.vskills.in/certification/tutorial/creating-a-table-for-post-likes/
+
+SQLAlchemy – Using SELECT Statements
+https://docs.sqlalchemy.org/en/20/tutorial/data_select.html
+
+AI Assistance 
+
+AI assistance
+
+I used ChatGPT to help understand the KodeKloud voting examples and to debug my code when necessary.
+
+I also used ChatGPT to help understand the PostWithReactions error and to plan the tests for the new endpoints.
+
+Day 7 of developement 6th December
+Adding topics and comments
+
+Today I continued working on Piazza by adding Topics and Comments to posts. I found this more difficult than the previous tasks as I had to understand how the different tables linked together.
+
+I used the OneUptime SQLAlchemy tutorial and the SQLAlchemy documentation to create the Topic model and the post_topics association table. I then updated my schemas and POST endpoint, which I tested using the FastAPI docs.
+
+I then worked on filtering posts by topic using the KodeKloud Query Parameters tutorial. This was more difficult because I had already changed my GET endpoint to include the likes and dislikes counts.
+
+After this I added the Comment model, schemas and POST endpoint, using the OneUptime example as a basis.
+
+Testing
+
+ tested creating a post with multiple topics in the FastAPI docs, which worked.
+
+ I also tested adding comments to posts.
+
+ Problems and decisions
+
+The main problem was understanding the many-to-many relationship between Posts and Topics. I had to go over the examples and had them explained a few times before I understood how the association table worked.
+
+I also had trouble following the code for topic filtering because my GET query was structured differently. so I had to change the query to allow the topic filter to be added before retrieving the results.
+
+References and assistance
+
+University teaching materials
+
+Week 3 – SQLAlchemy models, relationships and Pydantic
+
+Week 4 – JWT authentication
+
+External resources
+
+OneUptime – Python SQLAlchemy ORM
+https://oneuptime.com/blog/post/2026-02-02-python-sqlalchemy-orm/view
+
+SQLAlchemy – Basic Relationship Patterns
+https://docs.sqlalchemy.org/en/20/orm/basic_relationships.html
+
+KodeKloud – Query Parameters
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Query-Parameters/page
+
+AI assistance
+
+I used ChatGPT to help understand the relationships between the models and debug my adapted code based on the tutorial examples.
+
+Github commit
+
+Commit message: Add topics and comments to posts
+
+Commit URL:
 
 Author timestamp:
