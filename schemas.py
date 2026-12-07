@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, AwareDatetime, field_validator
 from datetime import datetime, timezone
 from typing import Literal
+from pydantic import computed_field
 
 # Request body for registration.
 class UserCreate(BaseModel):
@@ -29,7 +30,22 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str
 
+def get_post_status(expires_at: datetime, now: datetime | None = None) -> str:
 
+    # Use the current time 
+    if now is None:
+        now = datetime.now(timezone.utc)
+
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    else:
+        expires_at = expires_at.astimezone(timezone.utc)
+
+    # Check whether the post has expired
+    if now >= expires_at:
+        return "Expired"
+
+    return "Live"
 # Data accepted when creating a post.
 # This schema describes the request body for POST /courses.
 class PostCreate(BaseModel):
@@ -112,7 +128,11 @@ class PostResponse(BaseModel):
         topic.name if hasattr(topic, "name") else topic
         for topic in value
         ]
-
+        
+    @computed_field
+    @property
+    def status(self) -> Literal["Live", "Expired"]:
+        return get_post_status(self.expires_at)
     
 class PostWithReactions(PostResponse):
     like_count: int

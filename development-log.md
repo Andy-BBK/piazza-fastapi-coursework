@@ -375,6 +375,54 @@ Github commit
 
 Commit message: Add topics and comments to posts
 
-Commit URL:
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/6423932f13284c875faebb1e2d4c595fc6d40b10
 
-Author timestamp:
+Author timestamp: 2026-12-06T13:41:45Z
+
+Development Entry 8 
+
+Live and expired status and filtering
+
+I worked on adding live and expired filtering to Piazza, following the requirments of posts being able to change status based on their UTC value. I included a function to compare a posts expiry time with the current time. 
+
+I also worked on ensuring you could filter posts by topic and their status. 
+
+Testing
+
+I tested being able to create paosts and have an automatic status include and also filtering by live and expired posts. I plan to work on automated tests once my implementation has been finsihed fully. 
+
+Problems and decisions
+
+Similarly to previous entires the hardest part was understanding and adapting new concepts. I had to debug errors with the position of my expiry checks since it was working when put after my reaction code/logic which meant I had to put it first before a reaction was actually accepted. Alongside this I had to check how a computed field for pydantic worked.
+
+References and assistance
+
+University teaching materials
+
+Week 3 – SQLAlchemy models and Pydantic
+
+Week 4 – FastAPI routes and authentication
+
+External resources
+
+Pydantic – Computed Fields
+https://docs.pydantic.dev/latest/concepts/fields/#the-computed_field-decorator
+
+FastAPI – Query Parameters
+https://fastapi.tiangolo.com/tutorial/query-params/
+
+KodeKloud – Query Parameters
+https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Advanced-FastAPI/Query-Parameters/page
+
+SQLAlchemy – SQLite Documentation
+https://docs.sqlalchemy.org/en/20/dialects/sqlite.html
+
+AI assistance
+
+I used ChatGPT to help understand computed fields, UTC datetime comparisons and debug changes to my existing endpoints as well as new code for expiry checks, filtering and unit tests.
+
+GitHub commit
+
+Commit message: Added live expired status and post filtering
+
+Commit URL:

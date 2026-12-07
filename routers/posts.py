@@ -54,6 +54,7 @@ def create_post(post_data: schemas.PostCreate, db: Session = Depends(get_db), cu
 )
 def get_posts(
     topic: Literal["Politics", "Health", "Sport", "Tech"] | None = None,
+    status: Literal["Live", "Expired"] | None = None,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
@@ -81,11 +82,18 @@ def get_posts(
             models.Topic.name == topic
         )
 
-    # Execute the query after applying the filter.
+    # Execute the query after applying the filter
     results = query.group_by(models.Post.id).all()
     posts = []
 
     for post, likes, dislikes in results:
+
+        # Find out whether this post is Live or Expired
+        post_status = schemas.get_post_status(post.expires_at)
+
+        # Skip posts that do not match the status filter
+        if status is not None and post_status != status:
+            continue
         post_dict = dict(post.__dict__)
         post_dict.pop("_sa_instance_state", None)
 
@@ -128,6 +136,13 @@ def set_reaction(
 
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Check if post is expired
+    if schemas.get_post_status(post.expires_at) == "Expired":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot react to an expired post"
+        )
 
     # The author cannot react to their own post
     if post.author_id == current_user.id:
