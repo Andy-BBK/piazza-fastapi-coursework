@@ -1,62 +1,70 @@
-Piazza API: Advanced Cloud Computing Coursework
+# Piazza API: Advanced Cloud Computing Coursework
 
-Project goal 
+## Project goal 
 
 Piazza is a discussion platform where registered users publish posts by topic, react and comment. Expired posts remain readable but accept no further interactions.
 
 The main technologies used are:
 
-Python and FastAPI to create the API.
-Pydantic for validation of user input.
-SQLAlchemy to create and work with databases and SQLite for data storage of user information.
-JWT bearer authentication for user authentication.
-pytest and FastAPI TestClient.
-Docker and Docker Hub.
-Google Cloud and Kubernetes.
+- Python and FastAPI to create the API.
+- Pydantic for validation of user input.
+- SQLAlchemy to create and work with databases and SQLite for data storage of user information.
+- JWT bearer authentication for user authentication.
+- pytest and FastAPI TestClient for automated testing.
+- Docker and Docker Hub for containerisation.
+- Google Cloud Engine for VM deployment and Kubernetes for deployment.
 
-Requirements
+## Requirements
 
 - Python 3.10 or later
 - pip
 - Python editor, VS Code was used for this project
 
-Installation
+For deployment:
+
+- Docker Engine.
+- A Docker Hub account.
+-  A Google Cloud project with billing enabled.
+- Access to a Google Cloud Compute Engine VM.
+- GKE and Google Cloud Shell for Kubernetes deployment.
+
+## Installation
 
 Create a virtual environment:
 
-python -m venv .venv
+> python -m venv .venv
 
 Activate it on Windows PowerShell:
 
-.venv\Scripts\Activate.ps1
+> .venv\Scripts\Activate.ps1
 
 Or on macOS/Linux:
 
-source .venv/bin/activate
+> source .venv/bin/activate
 
 Install the dependencies:
 
-python -m pip install -r requirements.txt
+> python -m pip install -r requirements.txt
 
 Before starting the app a JWT_SECRET variable is needed for signing authenitcation tokens:
 
 Generate a secret using:
 
-python -c "import secrets; print(secrets.token_hex(32))"
+> python -c "import secrets; print(secrets.token_hex(32))"
 
 Copy the result into an environment variable in the terminal where you run Uvicorn.
 
 On macOS/Linux:
 
-export JWT_SECRET="paste-your-generated-value-here"
+> export JWT_SECRET="paste-your-generated-value-here"
 
 On Windows PowerShell:
 
-$env:JWT_SECRET = "paste-your-generated-value-here"
+> $env:JWT_SECRET = "paste-your-generated-value-here"
 
 Start the application:
 
-uvicorn main:app --reload
+> uvicorn main:app --reload
 
 Testing
 
@@ -64,20 +72,28 @@ Open the API documentation at:
 
 http://127.0.0.1:8000/docs
 
-The page above will allow you to test application features manually, pytest automated tests will be included in the future.
+The page above will allow you to test application features manually, pytest automated tests have been included.
 
 API endpoints
 
-GET/ - welcome message
-GET/health - status of Piazza working
-POST/auth/register - register a user
-POST/auth/login - login and get JWT token
-GET/profile/me - retrieve authenticated user details
-POST/posts - create a simple post for an authenticated user
-GET/posts - Retrieve all posts
-GET/posts/{posts_id} - Retrieve a post by its ID
+# API endpoints
 
-Automated tests
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Log in and get an access token |
+| POST | `/posts` | Create a post |
+| GET | `/posts` | View posts and filter by topic or status |
+| GET | `/posts/{post_id}` | View a specific post |
+| PUT | `/posts/{post_id}/reaction` | Like or dislike a post |
+| POST | `/posts/{post_id}/comments` | Add a comment |
+| GET | `/health` | Check that the API is running |
+
+GET /topics/{topic}/most-active endpoint has not been implemented and is a known limitation.
+
+Users must log in and provide a valid bearer token when accessing the post endpoints.
+
+## Automated tests
 
 pytest and FastAPI's TestClient are used for automated testing.
 
@@ -85,7 +101,85 @@ Tests use a temporary SQLite database to not affect the orginal database.
 
 Run test from project root using:
 
-python -m pytest -v
+> python -m pytest -v
 
 Tests are located in a test folder.
 
+## Docker and Google Cloud VM
+
+The Dockerfile installs the Python dependencies and runs the API using Uvicorn.
+
+Build the image:
+
+
+> docker build -t piazza-api:v1 .
+
+
+Create a private `.env` file using the following settings:
+
+
+> DATABASE_URL=sqlite:////data/piazza.db
+
+> JWT_SECRET=YOUR_GENERATED_SECRET
+
+
+Create the volume:
+
+
+> docker volume create piazza-data
+
+
+Run the application on the Google Cloud VM:
+
+
+>docker run -d \
+  --name piazza-api \
+  -p 80:8000 \
+  --env-file .env \
+  --mount type=volume,source=piazza-data,target=/data \
+  piazza-api:v1
+
+
+Check that it is working:
+
+
+> docker ps
+docker logs piazza-api
+curl -i http://127.0.0.1/health
+
+
+The API can then be accessed through the VM's external IP address:
+
+
+> http://VM_EXTERNAL_IP/docs
+
+
+To test persistence, create a post and record its ID, then remove the container:
+
+
+> docker rm -f piazza-api
+
+
+Run the same docker run command again, using the existing piazza-data volume, and retrieve the original post.
+
+### Docker Hub
+
+The image is published using a version tag.
+
+Image: 
+
+> YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+
+To tag and push it:
+
+
+>docker login --username YOUR_DOCKERHUB_USERNAME
+
+> docker tag piazza-api:v1 YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+
+> docker push YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+
+
+To pull the image:
+
+> docker pull YOUR_DOCKERHUB_USERNAME/piazza-api:v1

@@ -44,6 +44,7 @@ def create_access_token(data: dict):
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
     # HTTPBearer tells FastAPI to expect an Authorization: Bearer <token> header.
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 def get_current_user(

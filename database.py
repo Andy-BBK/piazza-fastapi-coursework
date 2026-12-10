@@ -1,11 +1,13 @@
+import os
 from pathlib import Path
+
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # Local SQLite database.
 DATABASE_PATH = Path(__file__).resolve().parent / "auth.db"
-DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./auth.db")
 
 engine = create_engine(
     DATABASE_URL,

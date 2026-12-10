@@ -499,6 +499,44 @@ GitHub commit
 
 Commit message: Added post, comments and reaction tests
 
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/01f3153b3348a26db2e5ebd134b96ba61d338fac
+
+Commit timestamp: 2026-12-10T17:57:40Z
+
+Development entry 10
+
+Docker containerisation and VM deployment
+
+Work completed
+
+Following on from testing I followed the Week 6 Docker tutorials and adapted them for Piazza. I created the necessary Dockerfile and .dockerignore files and ran the app through google cloud. 
+
+I tested the API through the VM external IP, created and retrieved posts, removed and replaced containers to confirm the original post was still available and the database preserved. 
+
+I published my image to Docker Hub and updated my README format by reading the markdown documentation and also added more up to date information including how to build and run docker.
+
+Problems and decisions
+
+I had to adapt my Dockerfile because Piazza uses several Python files and routers, rather than just main.py like the university's example. I also ran into errors with the database setup when running the application in Docker, so I updated database.py to use an environment variable for the database location. This allowed SQLite to use the Docker volume instead of relying on the local database file.
+
+References and assistance
+
+University Week 6 
+
+AI assistance
+
+I used ChatGPT to help debug problems I had when following/adapting the Docker and SQLite examples from the labs to my existing Piazza application. 
+
+GitHub commit
+
+Commit message: Docker containerisation with persistent SQLite storage
+
 Commit URL: 
 
-Commit timestamp: 
+Commit timestamp:
+
+Docker image
+
+Image: adzro01/piazza-api:v1
+
+Digest: sha256:d9d48127a1470f4d1d0d251808236ba12b13e0776b2a39b0f14f1aa30780d028
