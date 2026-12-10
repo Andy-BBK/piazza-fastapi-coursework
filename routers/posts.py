@@ -26,6 +26,8 @@ def create_post(post_data: schemas.PostCreate, db: Session = Depends(get_db), cu
 
     try:
         
+        db.add(post)
+        
         # Find or create the topics selected by the user.
         for topic_name in dict.fromkeys(post_data.topics):
             topic = db.query(models.Topic).filter(
@@ -39,7 +41,6 @@ def create_post(post_data: schemas.PostCreate, db: Session = Depends(get_db), cu
             # Associate this topic with the new post.
             post.topics.append(topic)
 
-        db.add(post)
         db.commit()
         db.refresh(post)
         return post

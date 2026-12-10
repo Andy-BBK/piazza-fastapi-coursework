@@ -30,7 +30,7 @@ Message: Initial set up of Piazza endpoints, dependencies, README, development l
 
 Link: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/acb45a49bd22bfce5502c1dcbfca3b76acff9583
 
-Day 2 of development
+Development entry 2 
 
 Date: 15th November 2026
 
@@ -77,7 +77,7 @@ link: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/1891141aab136
 
 Commit author timestamp: 2026-11-15T20:02:49Z
 
-Day 3 of development
+Development entry 3
 
 Basic post model
 
@@ -110,7 +110,7 @@ Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/2e6e36b
 
 Author timestamp: 2026-11-17T03:01:05Z
 
-Day 4 of development
+Development entry 4
 
 GET/Post, Get/Post/{posts_id} and automated testing
 
@@ -178,7 +178,7 @@ Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/b6d9128
 
 Author time stamp: 2026-11-17T16:50:26Z
 
-Day 5 of development
+Development entry 5
 
 Date: 24th November
 
@@ -261,7 +261,9 @@ Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/e91041c
 
 Author timestamp: 2026-11-24T21:49:18Z
 
-Day 6 of development 28th November
+Development entry 6
+
+28th November
 
 Adding reactions and counts to posts
 
@@ -317,15 +319,15 @@ https://www.vskills.in/certification/tutorial/creating-a-table-for-post-likes/
 SQLAlchemy – Using SELECT Statements
 https://docs.sqlalchemy.org/en/20/tutorial/data_select.html
 
-AI Assistance 
-
 AI assistance
 
 I used ChatGPT to help understand the KodeKloud voting examples and to debug my code when necessary.
 
 I also used ChatGPT to help understand the PostWithReactions error and to plan the tests for the new endpoints.
 
-Day 7 of developement 6th December
+Development entry 7
+
+6th December
 Adding topics and comments
 
 Today I continued working on Piazza by adding Topics and Comments to posts. I found this more difficult than the previous tasks as I had to understand how the different tables linked together.
@@ -425,4 +427,78 @@ GitHub commit
 
 Commit message: Added live expired status and post filtering
 
-Commit URL:
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/2746f25fa34b04855fbbb963c7b47c063b251c54
+
+Commit timestamp: 2026-12-07T21:46:49Z
+
+Development entry 9
+
+Continuing with testing
+
+Having pretty much completed the implementation for PIazza, I returned to automated testing that I had left back during development entry 4 a few weeks ago. Reading through the tests required that I hadn't done yet and also The KodeKloud tutorials demonstrated how pytest fixtures could be used to create test users, authenticated clients and test posts. through the KodeKloud content fixture would be needed to be able to create and register users without repetition for my intended test files.
+
+Searching on Google I was able to find a similar type of format from RianAcademy's Fast API testing tutorial which showed how to create a reuable function that returns an authenticated user. Hwoever, this needed adaptions for generating a new email adress, checking my HTTP response etc.
+
+I also created a reusable post creation function. Unlike the KodeKloud examples, my application requires topics and a future expiry timestamp.
+
+Testing posts
+
+I used KodeKloud's Get All Posts Test and Test Create Post tutorials as the main references for developing test_post.py adapting the examples to register Olga, Nick and Mary, create their Tech posts and retrieve them using the topic filter alongside other required testing. Pytest with Eric tutorial provided additional examples of testing CRUD operations and checking HTTP response codes.
+
+Testing comments
+
+KodeKloud tutorials did not directly feature testing for comments, I adapted the Test Create Post example because both operations involve sending an authenticated Post request containing JSON data. I also used KodeKloud Test Voting tutorial as a reference for setting up reactions.
+
+Problems and solutions
+
+Registering and authenticating users separately in every test would have resulted in considerable repeated code. using KodeKloud's database fixture tutorials and Rian`academy, I adapted the reusable setup approach into helper functions that could accept different usernames and topics
+
+I had issues with my test for health topics and missing posts. For health the test correctly returned 200 when filtering but I had a duplicate assertion which was expecitng 422 which caused a contradiciton.
+
+For missing posts I used /posts/xxaksk instead of an interger which returned a 422 rahter than the expcted 404 but after chaing it to a post ID I knew i didn't have the test passed.
+
+Testing results
+
+23 passed in 1.79s
+
+Development decisions and limitations
+
+Automated testing is relatively simple and I focused on the main functionality rather than extensive test to allow time for Docker,VM deployment and Kubernetes.
+
+Research references
+
+KodeKloud – Setup Test Database With Fixtures: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Setup-Test-Database-With-Fixtures/page
+
+KodeKloud – Get All Posts Test: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Get-All-Posts-Test/page
+
+KodeKloud – Test Create Post: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Test-Create-Post/page
+
+KodeKloud – Test Voting: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Test-Voting/page
+
+KodeKloud – Create Destroy Database After Each Test: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Create-Destroy-Database-After-Each-Test/page
+
+Pytest with Eric – FastAPI CRUD Testing: https://pytest-with-eric.com/pytest-advanced/pytest-fastapi-testing/
+
+FastAPI – Testing: https://fastapi.tiangolo.com/tutorial/testing/
+
+Python datetime documentation: https://docs.python.org/3/library/datetime.html
+
+SQLAlchemy – Session Basics: https://docs.sqlalchemy.org/en/20/orm/session_basics.html
+
+RianAcademy – What and how to test in an API: https://rianacademy.com/en/python/course/backend-fastapi/what-to-test-in-api
+
+FastAPI FullAuth – Authentication helpers: https://mdfarhankc.github.io/fastapi-fullauth/testing/#authentication-helpers
+
+KodeKloud – Setup Test Database With Fixtures: https://notes.kodekloud.com/docs/Python-API-Development-with-FastAPI/Testing/Setup-Test-Database-With-Fixtures/page
+
+AI assistance
+
+I used ChatGPT to help with understanding reusable helper functions, authentication headers, expiry timestamps, debugging code.
+
+GitHub commit
+
+Commit message: Added post, comments and reaction tests
+
+Commit URL: 
+
+Commit timestamp: 
