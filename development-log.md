@@ -567,9 +567,9 @@ Advanced Cloud Computing Week 7
 
 GitHub commit: Kubernetes deployment
 
-Commit link: 
+Commit link: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/f4c5e079429a4a41d9e080d0eb462c77a88b9fd9
 
-Commit timestamp:
+Commit timestamp: 2026-12-12 15:48:10 UTC
 
 Docker images: adzro01/piazza-api:v1 and adzro01/piazza-api:v2 
 
