@@ -32,6 +32,7 @@ def test_invalid_post(client):
             ).isoformat()
         }
     )
+    assert response.status_code == 422
 
 def test_create_d_browse_tech_posts(client):
 
