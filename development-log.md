@@ -531,12 +531,49 @@ GitHub commit
 
 Commit message: Docker containerisation with persistent SQLite storage
 
-Commit URL: 
+Commit URL: https://github.com/Andy-BBK/piazza-fastapi-coursework/commit/07d22305104d5c9528841f673ad17922d9f5f757 
 
-Commit timestamp:
+Commit timestamp: 2026-12-10 23:22:48 UTC
 
 Docker image
 
 Image: adzro01/piazza-api:v1
 
 Digest: sha256:d9d48127a1470f4d1d0d251808236ba12b13e0776b2a39b0f14f1aa30780d028
+
+Development entry 11
+
+Kubernetes deployment
+
+Date 12th Dec
+
+I followed the university lab's GKE tutorial and adapted the Kubernetes configuration for Piazza, making sure my adaptations matched the required assignment specification.
+
+Testing
+
+I tested Piazza through the external IP, created a post and deleted the application Pod. Kubernetes created a replacement, and I was able to retrieve the original post, showing that the database had been preserved. I collected screenshots as evidence.
+
+Problems and decisions
+
+I had to change the lab's Kubernetes configuration to use one replica. When I reconnected to Cloud Shell, I thought my files were missing, but the application and database were still running.
+
+I also had a problem loading the v2 page, which I investigated using Kubernetes commands.
+
+Sources and assistance
+
+Advanced Cloud Computing Week 6
+Advanced Cloud Computing Week 7 
+
+
+GitHub commit: Kubernetes deployment
+
+Commit link: 
+
+Commit timestamp:
+
+Docker images: adzro01/piazza-api:v1 and adzro01/piazza-api:v2 
+
+Digests: v2: digest: sha256:87181f37f5a56f94021dd90694904cdf89bb3aafc012b63948bccb344ea20fed
+
+
+

@@ -15,7 +15,7 @@ def create_app(db_engine=engine):
 
     @app.get("/")
     def home():
-        return{"message": "Welcome to Piazza API"}
+        return{"message": "Welcome to Piazza API second iteration (v2)"}
 
 
     @app.get("/health")

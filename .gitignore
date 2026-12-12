@@ -10,3 +10,4 @@ __pycache__/
 *.sqlite3-*
 piazza-transfer.zip
 .pytest_cache/
+piazza-k8s-transfer.zip

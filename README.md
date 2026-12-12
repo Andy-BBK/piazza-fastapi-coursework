@@ -183,3 +183,40 @@ To tag and push it:
 To pull the image:
 
 > docker pull YOUR_DOCKERHUB_USERNAME/piazza-api:v1
+
+## Kubernetes (GKE)
+
+The next deployment stage uses Google Kubernetes Engine.
+
+For Piazza, the assignment requires one replica, a `Recreate` Deployment, a `LoadBalancer` Service and a PersistentVolumeClaim for the SQLite database. The database URL is supplied through a ConfigMap, while the JWT secret is stored as a Kubernetes Secret.
+
+The Kubernetes manifests are kept in the `k8s` folder.
+
+Once connected to the GKE cluster, create the JWT Secret securely and apply the configuration:
+
+
+> kubectl apply -f k8s/configmap.yaml
+> kubectl apply -f k8s/pvc.yaml
+> kubectl apply -f k8s/deployment.yaml
+> kubectl apply -f k8s/service.yaml
+
+
+Check the deployment:
+
+
+> kubectl get deployments,pods,services,pvc
+
+The deployment needs to be tested by creating a post through the external API, deleting the application Pod and checking that the replacement Pod can still retrieve the post.
+
+A second image version (`v2`) must also be deployed and tested without losing the saved data.
+
+After collecting evidence, the application resources can be removed:
+
+
+> kubectl delete -f k8s/service.yaml
+> kubectl delete -f k8s/deployment.yaml
+> kubectl delete -f k8s/pvc.yaml
+> kubectl delete -f k8s/configmap.yaml
+> kubectl delete secret piazza-secrets
+
+The GKE cluster should also be deleted in Google Cloud Console.
