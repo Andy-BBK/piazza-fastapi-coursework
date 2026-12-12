@@ -12,7 +12,7 @@ The main technologies used are:
 - JWT bearer authentication for user authentication.
 - pytest and FastAPI TestClient for automated testing.
 - Docker and Docker Hub for containerisation.
-- Google Cloud Engine for VM deployment and Kubernetes for deployment.
+- Google Compute Engine for the virtual machine and Google Kubernetes Engine (GKE) for Kubernetes deployment.
 
 ## Requirements
 
@@ -32,40 +32,53 @@ For deployment:
 
 Create a virtual environment:
 
-> python -m venv .venv
-
+```bash
+ python -m venv .venv
+```
 Activate it on Windows PowerShell:
 
-> .venv\Scripts\Activate.ps1
-
+```bash
+.venv\Scripts\Activate.ps1
+```
 Or on macOS/Linux:
 
-> source .venv/bin/activate
+```bash
+source .venv/bin/activate
+```
 
 Install the dependencies:
 
-> python -m pip install -r requirements.txt
+```bash
+python -m pip install -r requirements.txt
+```
 
 Before starting the app a JWT_SECRET variable is needed for signing authenitcation tokens:
 
 Generate a secret using:
 
+```bash
 > python -c "import secrets; print(secrets.token_hex(32))"
+```
 
 Copy the result into an environment variable in the terminal where you run Uvicorn.
 
 On macOS/Linux:
 
+```bash
 > export JWT_SECRET="paste-your-generated-value-here"
+```
 
 On Windows PowerShell:
 
+```powershell
 > $env:JWT_SECRET = "paste-your-generated-value-here"
+```
 
 Start the application:
 
+```bash
 > uvicorn main:app --reload
-
+```
 Testing
 
 Open the API documentation at:
@@ -74,9 +87,7 @@ http://127.0.0.1:8000/docs
 
 The page above will allow you to test application features manually, pytest automated tests have been included.
 
-API endpoints
-
-# API endpoints
+## API endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -101,70 +112,76 @@ Tests use a temporary SQLite database to not affect the orginal database.
 
 Run test from project root using:
 
-> python -m pytest -v
+```bash
+python -m pytest -v
+```
 
 Tests are located in a test folder.
 
 ## Docker and Google Cloud VM
 
-The Dockerfile installs the Python dependencies and runs the API using Uvicorn.
+I used the university's Week 6 Docker tutorials to containerise Piazza and run it on the `lab-5` Google Cloud VM.
 
 Build the image:
 
-
-> docker build -t piazza-api:v1 .
+```bash
+docker build -t piazza-api:v1 .
+```
 
 
 Create a private `.env` file using the following settings:
 
-
-> DATABASE_URL=sqlite:////data/piazza.db
-
-> JWT_SECRET=YOUR_GENERATED_SECRET
+```dotenv
+DATABASE_URL=sqlite:////data/piazza.db
+JWT_SECRET=YOUR_GENERATED_SECRET
+```
 
 
 Create the volume:
 
-
-> docker volume create piazza-data
-
+```bash
+ docker volume create piazza-data
+```
 
 Run the application on the Google Cloud VM:
 
-
->docker run -d \
+```bash
+docker run -d \
   --name piazza-api \
   -p 80:8000 \
   --env-file .env \
   --mount type=volume,source=piazza-data,target=/data \
   piazza-api:v1
-
+```
 
 Check that it is working:
 
-
-> docker ps
+```bash
+docker ps
 docker logs piazza-api
 curl -i http://127.0.0.1/health
+```
 
 
 The API can then be accessed through the VM's external IP address:
 
 
-> http://VM_EXTERNAL_IP/docs
+http://VM_EXTERNAL_IP/docs
 
 
 To test persistence, create a post and record its ID, then remove the container:
 
-
-> docker rm -f piazza-api
-
+```bash
+docker rm -f piazza-api
+```
 
 Run the same docker run command again, using the existing piazza-data volume, and retrieve the original post.
 
 ### Docker Hub
 
 The image is published using a version tag.
+
+Replace YOUR_DOCKERHUB_USERNAME with your own Docker Hub username before running these commands.
 
 Image: 
 
@@ -186,7 +203,7 @@ To pull the image:
 
 ## Kubernetes (GKE)
 
-The next deployment stage uses Google Kubernetes Engine.
+The deployment stage uses Google Kubernetes Engine.
 
 For Piazza, the assignment requires one replica, a `Recreate` Deployment, a `LoadBalancer` Service and a PersistentVolumeClaim for the SQLite database. The database URL is supplied through a ConfigMap, while the JWT secret is stored as a Kubernetes Secret.
 
@@ -194,17 +211,30 @@ The Kubernetes manifests are kept in the `k8s` folder.
 
 Once connected to the GKE cluster, create the JWT Secret securely and apply the configuration:
 
+```bash
+read -rsp "Enter JWT secret: " JWT_SECRET
+echo
+kubectl create secret generic piazza-secrets \
+  --from-literal=JWT_SECRET="$JWT_SECRET"
+unset JWT_SECRET
+```
+Apply the Kubernetes configuration:
 
-> kubectl apply -f k8s/configmap.yaml
-> kubectl apply -f k8s/pvc.yaml
-> kubectl apply -f k8s/deployment.yaml
-> kubectl apply -f k8s/service.yaml
+```bash
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/pvc.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+```
 
 
 Check the deployment:
 
 
-> kubectl get deployments,pods,services,pvc
+```bash
+kubectl get deployments,pods,services,pvc
+```
+
 
 The deployment needs to be tested by creating a post through the external API, deleting the application Pod and checking that the replacement Pod can still retrieve the post.
 
@@ -213,10 +243,12 @@ A second image version (`v2`) must also be deployed and tested without losing th
 After collecting evidence, the application resources can be removed:
 
 
-> kubectl delete -f k8s/service.yaml
-> kubectl delete -f k8s/deployment.yaml
-> kubectl delete -f k8s/pvc.yaml
-> kubectl delete -f k8s/configmap.yaml
-> kubectl delete secret piazza-secrets
+```bash
+kubectl delete -f k8s/service.yaml
+kubectl delete -f k8s/deployment.yaml
+kubectl delete -f k8s/pvc.yaml
+kubectl delete -f k8s/configmap.yaml
+kubectl delete secret piazza-secrets
+```
 
 The GKE cluster should also be deleted in Google Cloud Console.
